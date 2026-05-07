@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>College Complaint Hub | Complete Working System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        :root {
+            --bg-gradient-start: #0a0f1a;
+            --bg-gradient-end: #020408;
+            --card-bg: #0f1117;
+            --border-dim: #1e293b;
+            --text-primary: #eef2ff;
+            --text-secondary: #94a3b8;
+            --input-bg: #0a0d14;
+            --input-border: #2d3a4e;
+            --header-bg: rgba(15, 17, 23, 0.8);
+            --primary-blue: #1e88e5;
+            --primary-dark-blue: #0b5e9e;
+            --accent-blue: #42a5f5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --btn-secondary-bg: #1e293b;
+            --complaint-item-bg: #12161f;
+            --shadow-color: rgba(0,0,0,0.4);
+        }
+
+        body.light-theme {
+            --bg-gradient-start: #e8f0fe;
+            --bg-gradient-end: #d4e0f0;
+            --card-bg: #ffffff;
+            --border-dim: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --input-bg: #f8fafc;
+            --input-border: #cbd5e1;
+            --header-bg: rgba(255, 255, 255, 0.9);
+            --primary-blue: #1e40af;
+            --primary-dark-blue: #1e3a8a;
+            --accent-blue: #2563eb;
+            --btn-secondary-bg: #e2e8f0;
+            --complaint-item-bg: #f1f5f9;
+            --shadow-color: rgba(0,0,0,0.1);
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border-dim);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--card-bg);
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            border: 1px solid var(--border-dim);
+        }
+        .role-badge {
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .role-badge.student { background: #10b981; color: white; }
+        .role-badge.admin { background: #3b82f6; color: white; }
+        .role-badge.warden { background: #8b5cf6; color: white; }
+        .role-badge.superadmin { background: #ef4444; color: white; }
+        
+        .btn-logout, .theme-toggle, .btn-settings {
+            background: var(--card-bg);
+            border: 1px solid var(--border-dim);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        .btn-logout:hover { background: var(--danger); color: white; }
+        .theme-toggle:hover, .btn-settings:hover { background: var(--primary-blue); color: white; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-dim);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-blue);
+            padding-left: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.4rem; color: var(--text-secondary); font-weight: 500; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(30,136,229,0.3);
+        }
+        .btn-primary {
+            background: var(--primary-blue);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            font-size: 0.95rem;
+        }
+        .btn-primary:hover { background: var(--primary-dark-blue); transform: translateY(-2px); }
+        .btn-secondary {
+            background: var(--btn-secondary-bg);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .btn-danger {
+            background: var(--danger);
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: white;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover { opacity: 0.8; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        .complaint-list { max-height: 500px; overflow-y: auto; }
+        .complaint-item {
+            background: var(--complaint-item-bg);
+            margin-bottom: 0.8rem;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            border-left: 3px solid var(--primary-blue);
+            position: relative;
+        }
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .status-Pending { background: #b45309; color: white; }
+        .status-In-Progress { background: #2563eb; color: white; }
+        .status-Resolved { background: #10b981; color: white; }
+        .status-Rejected { background: #7f1a1a; color: white; }
+        .row-2cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .notification-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border-left: 5px solid var(--primary-blue);
+            padding: 0.8rem 1.5rem;
+            border-radius: 1rem;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .otp-section { display: flex; gap: 0.5rem; align-items: center; }
+        .toggle-link { color: var(--primary-blue); cursor: pointer; text-align: center; margin-top: 1rem; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-dim);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .close-modal {
+            cursor: pointer;
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-dim);
+        }
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+        .tab-btn.active {
+            color: var(--primary-blue);
+            border-bottom: 2px solid var(--primary-blue);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .chart-container { max-width: 100%; margin: 1rem 0; }
+        .delete-icon {
+            cursor: pointer;
+            color: var(--danger);
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+        .delete-icon:hover { opacity: 0.7; }
+        .edit-icon {
+            cursor: pointer;
+            color: var(--primary-blue);
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+        .edit-icon:hover { opacity: 0.7; }
+        .complaint-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .auto-delete-info {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            font-style: italic;
+        }
+        .password-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-input-wrapper input {
+            flex: 1;
+            margin: 0;
+        }
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            padding: 0.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+        .password-toggle-btn:hover {
+            color: var(--primary-blue);
+        }
+        
+        @media (max-width: 760px) {
+            .app-container { padding: 1rem; }
+            .header { flex-direction: column; }
+            .row-2cols { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+    <!-- LOGIN VIEW -->
+    <div id="loginView" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+        <div class="card" style="max-width: 550px; width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div class="card-title" style="margin-bottom: 0;"><i class="fas fa-university"></i> Complaint Portal</div>
+                <button class="theme-toggle" id="themeToggleLogin"><i class="fas fa-moon"></i> Dark/Light</button>
+            </div>
+            
+            <div id="loginFormDiv">
+                <p style="margin-bottom: 1rem; color: var(--text-secondary);">Sign in with College ID</p>
+                <div class="form-group">
+                    <label><i class="fas fa-id-card"></i> University ID / Email</label>
+                    <input type="text" id="loginId" placeholder="e.g., student1, hod.cse, warden.mens" value="student1">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="loginPass" placeholder="Password" value="demo123">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPass')"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-user-tag"></i> Role</label>
+                    <select id="loginRole">
+                        <option value="student">Student</option>
+                        <option value="admin">Department Admin</option>
+                        <option value="warden">Warden</option>
+                        <option value="superadmin">Super Admin</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="doLoginBtn" style="width:100%"><i class="fas fa-sign-in-alt"></i> Login</button>
+                <div class="toggle-link" id="showRegisterBtn">📝 New Student? Register here →</div>
+            </div>
+
+            <div id="registerFormDiv" style="display: none;">
+                <p style="margin-bottom: 1rem;">📋 Registration (OTP Verification)</p>
+                <div class="row-2cols">
+                    <div class="form-group">
+                        <label>Account Type</label>
+                        <select id="regRole" onchange="updateRegistrationFields()">
+                            <option value="student">Student</option>
+                            <option value="admin">Department Admin</option>
+                            <option value="warden">Warden</option>
+                            <option value="superadmin">Super Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Full Name"></div>
+                    <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="9876543210"></div>
+                    <div class="form-group"><label>Email ID</label><input type="email" id="regEmail" placeholder="name@college.edu"></div>
+                </div>
+
+                <!-- Student Fields -->
+                <div id="studentFields" class="row-2cols">
+                    <div class="form-group"><label>University ID</label><input type="text" id="regUuid" placeholder="e.g., 2024CS101"></div>
+                    <div class="form-group"><label>Branch</label><input type="text" id="regBranch" placeholder="CSE / ECE"></div>
+                    <div class="form-group"><label>Year</label><select id="regYear"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></div>
+                </div>
+
+                <!-- Admin/Warden Fields -->
+                <div id="adminFields" class="row-2cols" style="display: none;">
+                    <div class="form-group"><label>Admin/Warden ID</label><input type="text" id="regAdminId" placeholder="e.g., admin.cse"></div>
+                    <div class="form-group"><label>Department</label><input type="text" id="regDepartment" placeholder="e.g., Academics, Men's Hostel"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Create Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="regPassword" placeholder="Password">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('regPassword')"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="regConfirmPass" placeholder="Confirm Password">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('regConfirmPass')"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Verify with OTP</label>
+                    <div class="otp-section">
+                        <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" style="flex:1">
+                        <button class="btn-secondary" id="sendOtpBtn" type="button"><i class="fas fa-paper-plane"></i> Send OTP</button>
+                    </div>
+                    <small style="color: var(--text-secondary);">OTP will be shown in alert (demo)</small>
+                </div>
+                <button class="btn-primary" id="completeRegisterBtn" style="width:100%"><i class="fas fa-user-plus"></i> Register & Verify</button>
+                <div class="toggle-link" id="backToLoginBtn">← Back to Login</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <div id="mainView" style="display: none;">
+        <div class="header">
+            <div class="logo">
+                <h1><i class="fas fa-comment-dots"></i> GrievanceHub</h1>
+                <p>Centralized Complaint Management System</p>
+            </div>
+            <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+                <button class="theme-toggle" id="themeToggleMain"><i class="fas fa-adjust"></i> Dark/Light</button>
+                <button class="btn-settings" id="settingsBtn"><i class="fas fa-cog"></i> Settings</button>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="currentUserName">User</span>
+                    <span class="role-badge" id="currentRoleBadge">Student</span>
+                    <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-grid" id="dynamicPanels"></div>
+        <div id="globalToast"></div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-cog"></i> Settings</h3>
+            <span class="close-modal" id="closeModal">&times;</span>
+        </div>
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="profile">Profile</button>
+            <button class="tab-btn" data-tab="password">Change Password</button>
+        </div>
+        <div id="profileTab" class="tab-content active">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="profileName" placeholder="Full Name">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="profileEmail" placeholder="Email">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="profilePhone" placeholder="Phone Number">
+            </div>
+            <button class="btn-primary" id="updateProfileBtn">Update Profile</button>
+        </div>
+        <div id="passwordTab" class="tab-content">
+            <div class="form-group">
+                <label>Current Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="currentPassword" placeholder="Enter current password">
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('currentPassword')"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>New Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="newPassword" placeholder="Enter new password">
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('newPassword')"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Confirm New Password</label>
+                <div class="password-input-wrapper">
+                    <input type="password" id="confirmNewPassword" placeholder="Confirm new password">
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('confirmNewPassword')"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <button class="btn-primary" id="changePasswordBtn">Change Password</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== DATA STORAGE (localStorage) ==========
+    // API Configuration
+    const API_BASE = 'api/';
+    
+    let complaintsDB = [];
+    let usersDB = [];
+    let currentUser = null;
+    let pendingOtp = null;
+    let currentChart = null;
+
+    // ========== UPDATED API CALLS (No .htaccess needed) ==========
+
+    // Generic API caller with full URL
+    async function apiCall(endpoint, method, data = null) {
+        const url = `${API_BASE}${endpoint}.php`;
+        
+        const options = {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        };
+        
+        if (data && (method === 'POST' || method === 'PUT')) {
+            options.body = JSON.stringify(data);
+        }
+        
+        try {
+            const response = await fetch(url, options);
+            const result = await response.json();
+            return result;
+        } catch (error) {
+            console.error('API Error:', error);
+            showToast('Network error. Please check if backend is running.', 'danger');
+            return null;
+        }
+    }
+
+    // Helper function to check and delete old resolved complaints (older than 30 days)
+    function autoDeleteOldResolvedComplaints() {
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        
+        let deletedCount = 0;
+        const originalLength = complaintsDB.length;
+        
+        complaintsDB = complaintsDB.filter(complaint => {
+            // Keep if not resolved OR resolved within last 30 days
+            if (complaint.status !== 'Resolved') {
+                return true;
+            }
+            
+            const resolvedDate = new Date(complaint.updatedAt || complaint.createdAt);
+            if (resolvedDate > thirtyDaysAgo) {
+                return true;
+            }
+            
+            // This complaint is resolved and older than 30 days - delete it
+            deletedCount++;
+            return false;
+        });
+        
+        if (deletedCount > 0) {
+            saveComplaints();
+            if (currentUser && document.getElementById('mainView').style.display !== 'none') {
+                showToast(`🗑️ ${deletedCount} old resolved complaint(s) automatically deleted (older than 30 days)`, 'info');
+                renderDashboard();
+            }
+        }
+    }
+
+    // Initialize data with demo complaints
+    function initData() {
+        // Load users
+        const storedUsers = localStorage.getItem("cms_users");
+        if(storedUsers) {
+            usersDB = JSON.parse(storedUsers);
+        } else {
+            usersDB = [
+                { id: "student1", name: "Manvi Keshari", role: "student", dept: "CSE", phone: "9876543210", email: "manvi@college.edu", branch: "CSE", year: "2nd Year", password: "demo123" },
+                { id: "student2", name: "Khushi Verma", role: "student", dept: "CSE", phone: "9876543211", email: "khushi@college.edu", branch: "CSE", year: "2nd Year", password: "demo123" },
+                { id: "hod.cse", name: "Dr. Rajesh Sharma", role: "admin", department: "Academics", email: "hod.cse@college.edu", phone: "9876543212", password: "admin123" },
+                { id: "warden.hostel", name: "Prof. Anjali Mehta", role: "admin", department: "Hostel", email: "warden@college.edu", phone: "9876543213", password: "admin123" },
+                { id: "warden.mens", name: "Mr. Vikram Singh", role: "warden", department: "Men's Hostel", email: "warden.mens@college.edu", phone: "9876543215", password: "demo123" },
+                { id: "warden.womens", name: "Ms. Priya Sharma", role: "warden", department: "Women's Hostel", email: "warden.womens@college.edu", phone: "9876543216", password: "demo123" },
+                { id: "dean.super", name: "Dean Suresh Kumar", role: "superadmin", department: "Dean Office", email: "dean@college.edu", phone: "9876543214", password: "super123" }
+            ];
+            saveUsers();
+        }
+
+        // Load complaints
+        const storedComplaints = localStorage.getItem("cms_complaints");
+        if(storedComplaints) {
+            complaintsDB = JSON.parse(storedComplaints);
+        } else {
+            // Create demo complaints with proper dates
+            const now = new Date();
+            const fiveDaysAgo = new Date(now);
+            fiveDaysAgo.setDate(now.getDate() - 5);
+            const tenDaysAgo = new Date(now);
+            tenDaysAgo.setDate(now.getDate() - 10);
+            const fifteenDaysAgo = new Date(now);
+            fifteenDaysAgo.setDate(now.getDate() - 15);
+            const twentyDaysAgo = new Date(now);
+            twentyDaysAgo.setDate(now.getDate() - 20);
+            const thirtyFiveDaysAgo = new Date(now);
+            thirtyFiveDaysAgo.setDate(now.getDate() - 35);
+            
+            complaintsDB = [
+                { 
+                    id: "CMP-001", studentId: "student1", studentName: "Manvi Keshari", 
+                    category: "Academics", title: "Exam schedule delay", 
+                    description: "No proper timetable released for upcoming exams. Students are facing difficulties in preparation.", 
+                    status: "Pending", fileUrl: "", createdAt: fiveDaysAgo.toISOString(), updatedAt: fiveDaysAgo.toISOString(),
+                    remarks: "", assignedDept: "Academics" 
+                },
+                { 
+                    id: "CMP-002", studentId: "student2", studentName: "Khushi Verma", 
+                    category: "Hostel", title: "Water supply issue", 
+                    description: "No hot water in hostel block B since 3 days. Multiple students facing same issue.", 
+                    status: "In-Progress", fileUrl: "", createdAt: tenDaysAgo.toISOString(), updatedAt: tenDaysAgo.toISOString(),
+                    remarks: "Plumber assigned - work in progress", assignedDept: "Men's Hostel" 
+                },
+                { 
+                    id: "CMP-003", studentId: "student1", studentName: "Manvi Keshari", 
+                    category: "Infrastructure", title: "Broken projector in Room 201", 
+                    description: "Projector in Room 201 not working for last 2 weeks. Unable to present properly.", 
+                    status: "Resolved", fileUrl: "", createdAt: fifteenDaysAgo.toISOString(), updatedAt: fifteenDaysAgo.toISOString(),
+                    remarks: "Projector bulb replaced and tested - working fine now", assignedDept: "IT Infrastructure" 
+                },
+                { 
+                    id: "CMP-004", studentId: "student2", studentName: "Khushi Verma", 
+                    category: "Cleanliness", title: "Canteen hygiene issue", 
+                    description: "Canteen area not clean, food quality deteriorating.", 
+                    status: "Pending", fileUrl: "", createdAt: twentyDaysAgo.toISOString(), updatedAt: twentyDaysAgo.toISOString(),
+                    remarks: "", assignedDept: "Maintenance" 
+                },
+                { 
+                    id: "CMP-005", studentId: "student1", studentName: "Manvi Keshari", 
+                    category: "Ragging", title: "Complaint about senior behavior", 
+                    description: "Seniors forcing juniors to stay late in common room.", 
+                    status: "In-Progress", fileUrl: "", createdAt: twentyDaysAgo.toISOString(), updatedAt: twentyDaysAgo.toISOString(),
+                    remarks: "Investigation committee formed", assignedDept: "Discipline" 
+                },
+                { 
+                    id: "CMP-006", studentId: "student2", studentName: "Khushi Verma", 
+                    category: "Academics", title: "Library book shortage", 
+                    description: "Core subject books not available in library for CSE students.", 
+                    status: "Resolved", fileUrl: "", createdAt: thirtyFiveDaysAgo.toISOString(), updatedAt: thirtyFiveDaysAgo.toISOString(),
+                    remarks: "New books ordered and added to library", assignedDept: "Academics" 
+                }
+            ];
+            saveComplaints();
+        }
+        
+        // Auto-delete old resolved complaints (older than 30 days)
+        autoDeleteOldResolvedComplaints();
+    }
+
+    function saveUsers() { localStorage.setItem("cms_users", JSON.stringify(usersDB)); }
+    function saveComplaints() { localStorage.setItem("cms_complaints", JSON.stringify(complaintsDB)); }
+
+    // Helper functions
+    function showToast(message, type = "info") {
+        const toastDiv = document.getElementById("globalToast");
+        const toast = document.createElement("div");
+        toast.className = "notification-toast";
+        toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-circle' : 'fa-bell')}"></i> ${message}`;
+        toastDiv.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    // Theme management
+    function initTheme() {
+        const savedTheme = localStorage.getItem('cms_theme');
+        if (savedTheme === 'light') document.body.classList.add('light-theme');
+        updateThemeIcons();
+    }
+    
+    function toggleTheme() {
+        document.body.classList.toggle('light-theme');
+        localStorage.setItem('cms_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+        updateThemeIcons();
+    }
+    
+    function updateThemeIcons() {
+        const isLight = document.body.classList.contains('light-theme');
+        document.querySelectorAll('.theme-toggle').forEach(btn => {
+            btn.innerHTML = isLight ? '<i class="fas fa-sun"></i> Light' : '<i class="fas fa-moon"></i> Dark';
+        });
+    }
+
+    // Modal functions
+    function openSettingsModal() {
+        const modal = document.getElementById('settingsModal');
+        if (currentUser) {
+            document.getElementById('profileName').value = currentUser.name || '';
+            document.getElementById('profileEmail').value = currentUser.email || '';
+            document.getElementById('profilePhone').value = currentUser.phone || '';
+        }
+        modal.style.display = 'flex';
+    }
+    
+    function closeSettingsModal() {
+        document.getElementById('settingsModal').style.display = 'none';
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmNewPassword').value = '';
+    }
+
+    // Update Profile
+    function updateProfile() {
+        const name = document.getElementById('profileName').value.trim();
+        const email = document.getElementById('profileEmail').value.trim();
+        const phone = document.getElementById('profilePhone').value.trim();
+        
+        if (!name || !email || !phone) {
+            showToast('All fields are required', 'warning');
+            return;
+        }
+        
+        // Update user in usersDB
+        const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+        if (userIndex !== -1) {
+            usersDB[userIndex].name = name;
+            usersDB[userIndex].email = email;
+            usersDB[userIndex].phone = phone;
+            saveUsers();
+            
+            // Update currentUser
+            currentUser.name = name;
+            currentUser.email = email;
+            currentUser.phone = phone;
+            document.getElementById('currentUserName').innerText = currentUser.name;
+            
+            showToast('Profile updated successfully!', 'success');
+            closeSettingsModal();
+        } else {
+            showToast('User not found', 'danger');
+        }
+    }
+
+    // Change Password
+    function changePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+        
+        if (!currentPassword || !newPassword || !confirmNewPassword) {
+            showToast('All fields are required', 'warning');
+            return;
+        }
+        
+        // Check current password
+        if (currentUser.password !== currentPassword) {
+            showToast('Current password is incorrect', 'danger');
+            return;
+        }
+        
+        if (newPassword !== confirmNewPassword) {
+            showToast('New passwords do not match', 'danger');
+            return;
+        }
+        
+        if (newPassword.length < 4) {
+            showToast('Password must be at least 4 characters', 'warning');
+            return;
+        }
+        
+        // Update password in usersDB
+        const userIndex = usersDB.findIndex(u => u.id === currentUser.id);
+        if (userIndex !== -1) {
+            usersDB[userIndex].password = newPassword;
+            saveUsers();
+            
+            currentUser.password = newPassword;
+            showToast('Password changed successfully!', 'success');
+            closeSettingsModal();
+        } else {
+            showToast('User not found', 'danger');
+        }
+    }
+
+    // Edit Complaint
+    function editComplaint(complaintId) {
+        const complaint = complaintsDB.find(c => c.id === complaintId);
+        if (!complaint) {
+            showToast('Complaint not found', 'danger');
+            return;
+        }
+
+        // Check if user owns this complaint (students can only edit their own)
+        if (currentUser.role === 'student' && complaint.studentId !== currentUser.id) {
+            showToast('You can only edit your own complaints', 'danger');
+            return;
+        }
+
+        if (!confirm('Are you sure you want to edit this complaint?')) {
+            return;
+        }
+
+        // Populate the form with existing data
+        document.getElementById('newCat').value = complaint.category;
+        document.getElementById('newTitle').value = complaint.title;
+        document.getElementById('newDesc').value = complaint.description;
+
+        // Change submit button to update mode
+        const submitBtn = document.getElementById('submitComplaintBtn');
+        submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Complaint';
+        submitBtn.onclick = () => saveEditedComplaint(complaintId);
+
+        // Scroll to the form
+        document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('newTitle').focus();
+
+        showToast('Edit mode activated. Make your changes and click Update.', 'info');
+    }
+
+    // Save Edited Complaint
+    function saveEditedComplaint(complaintId) {
+        const category = document.getElementById('newCat').value;
+        const title = document.getElementById('newTitle').value.trim();
+        const description = document.getElementById('newDesc').value.trim();
+
+        if (!title || !description) {
+            showToast('Title and description are required', 'warning');
+            return;
+        }
+
+        const complaintIndex = complaintsDB.findIndex(c => c.id === complaintId);
+        if (complaintIndex !== -1) {
+            complaintsDB[complaintIndex].category = category;
+            complaintsDB[complaintIndex].title = title;
+            complaintsDB[complaintIndex].description = description;
+            complaintsDB[complaintIndex].updatedAt = new Date().toISOString();
+            saveComplaints();
+
+            // Reset form
+            document.getElementById('newTitle').value = '';
+            document.getElementById('newDesc').value = '';
+
+            // Reset submit button
+            const submitBtn = document.getElementById('submitComplaintBtn');
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Register Complaint';
+            submitBtn.onclick = submitComplaint;
+
+            showToast('Complaint updated successfully!', 'success');
+            loadDashboard();
+        } else {
+            showToast('Complaint not found', 'danger');
+        }
+    }
+
+    // Delete Complaint
+    function deleteComplaint(complaintId) {
+        if (!confirm('Are you sure you want to delete this complaint? This action cannot be undone.')) {
+            return;
+        }
+        
+        // Remove from complaints database
+        const index = complaintsDB.findIndex(c => c.id === complaintId);
+        if (index !== -1) {
+            complaintsDB.splice(index, 1);
+            saveComplaints();
+            showToast('Complaint deleted successfully!', 'success');
+            loadDashboard();
+        } else {
+            showToast('Complaint not found', 'danger');
+        }
+    }
+    
+
+    // Registration functions
+    // Send OTP
+    function sendOTP() {
+        const email = document.getElementById('regEmail').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        
+        if (!email && !phone) {
+            showToast('Enter Email or Phone to receive OTP', 'warning');
+            return;
+        }
+        
+        // Generate random 6-digit OTP
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        pendingOtp = otp;
+        
+        alert(`🔐 Your OTP is: ${otp}\n(For demo purposes, OTP is shown here)`);
+        showToast('OTP sent successfully!', 'success');
+    }
+
+    // Update Registration Fields based on role
+    function updateRegistrationFields() {
+        const role = document.getElementById('regRole').value;
+        const studentFields = document.getElementById('studentFields');
+        const adminFields = document.getElementById('adminFields');
+        
+        if (role === 'student') {
+            studentFields.style.display = 'grid';
+            adminFields.style.display = 'none';
+        } else {
+            studentFields.style.display = 'none';
+            adminFields.style.display = 'grid';
+        }
+    }
+
+    // Complete Registration
+    function completeRegistration() {
+        const role = document.getElementById('regRole').value;
+        const name = document.getElementById('regName').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirmPass = document.getElementById('regConfirmPass').value;
+        const otp = document.getElementById('otpInput').value.trim();
+
+        // Common validation
+        if (!name || !phone || !email || !password) {
+            showToast('All common fields are required', 'warning');
+            return;
+        }
+        if (!otp) {
+            showToast('OTP is required', 'warning');
+            return;
+        }
+        if (otp !== pendingOtp) {
+            showToast('Invalid OTP', 'danger');
+            return;
+        }
+        if (password !== confirmPass) {
+            showToast('Passwords do not match', 'danger');
+            return;
+        }
+        if (password.length < 4) {
+            showToast('Password must be at least 4 characters', 'warning');
+            return;
+        }
+
+        let newUser = null;
+        let userId = '';
+
+        if (role === 'student') {
+            // Student registration
+            const uuid = document.getElementById('regUuid').value.trim();
+            const branch = document.getElementById('regBranch').value.trim();
+            const year = document.getElementById('regYear').value;
+
+            if (!uuid || !branch) {
+                showToast('University ID and Branch are required for students', 'warning');
+                return;
+            }
+
+            if (usersDB.some(u => u.id === uuid || u.email === email)) {
+                showToast('User ID or Email already exists', 'danger');
+                return;
+            }
+
+            userId = uuid;
+            newUser = {
+                id: uuid,
+                name: name,
+                role: 'student',
+                dept: 'CSE',
+                phone: phone,
+                email: email,
+                branch: branch,
+                year: year,
+                password: password
+            };
+        } else {
+            // Admin/Warden registration
+            const adminId = document.getElementById('regAdminId').value.trim();
+            const department = document.getElementById('regDepartment').value.trim();
+
+            if (!adminId || !department) {
+                showToast('Admin ID and Department are required', 'warning');
+                return;
+            }
+
+            if (usersDB.some(u => u.id === adminId || u.email === email)) {
+                showToast('User ID or Email already exists', 'danger');
+                return;
+            }
+
+            userId = adminId;
+            newUser = {
+                id: adminId,
+                name: name,
+                role: role,
+                department: department,
+                phone: phone,
+                email: email,
+                password: password
+            };
+        }
+
+        usersDB.push(newUser);
+        saveUsers();
+
+        showToast(`${role === 'student' ? 'Student' : role === 'admin' ? 'Admin' : 'Warden'} registration successful! Please login.`, 'success');
+        document.getElementById('registerFormDiv').style.display = 'none';
+        document.getElementById('loginFormDiv').style.display = 'block';
+        pendingOtp = null;
+        
+        // Clear form
+        ['regRole', 'regUuid', 'regAdminId', 'regName', 'regPhone', 'regEmail', 'regBranch', 'regDepartment', 'regYear', 'regPassword', 'regConfirmPass', 'otpInput'].forEach(id => {
+            if (document.getElementById(id)) document.getElementById(id).value = '';
+        });
+        
+        // Reset fields display
+        updateRegistrationFields();
+    }
+
+    // Login function
+    async function login() {
+        const loginId = document.getElementById('loginId').value.trim();
+        const password = document.getElementById('loginPass').value;
+        const role = document.getElementById('loginRole').value;
+        
+        if (!loginId || !password) {
+            showToast('Please enter both login ID and password', 'warning');
+            return;
+        }
+        
+        const normalizedLoginId = loginId.toLowerCase();
+        // Find user in usersDB by ID or email and role
+        const user = usersDB.find(u => 
+            ((u.id && u.id.toLowerCase() === normalizedLoginId) || (u.email && u.email.toLowerCase() === normalizedLoginId))
+            && u.role === role
+        );
+        
+        if (!user) {
+            const userByIdOrEmail = usersDB.find(u => 
+                (u.id && u.id.toLowerCase() === normalizedLoginId) || (u.email && u.email.toLowerCase() === normalizedLoginId)
+            );
+            if (userByIdOrEmail) {
+                showToast('Role does not match selected account. Please choose the correct role.', 'warning');
+            } else {
+                showToast('User not found', 'danger');
+            }
+            return;
+        }
+        
+        if (user.password !== password) {
+            showToast('Invalid password', 'danger');
+            return;
+        }
+        
+        // Login successful
+        currentUser = user;
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('mainView').style.display = 'block';
+        document.getElementById('currentUserName').innerText = currentUser.name;
+        await loadDashboard();
+        showToast(`Welcome ${currentUser.name}!`, 'success');
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('loginView').style.display = 'flex';
+        document.getElementById('mainView').style.display = 'none';
+        if (currentChart) {
+            currentChart.destroy();
+            currentChart = null;
+        }
+        complaintsDB = [];
+    }
+
+    function mapCategoryToDept(cat) {
+        const map = { 
+            'Academics': 'Academics', 
+            'Hostel': "Men's Hostel", 
+            'Infrastructure': 'IT Infrastructure', 
+            'IT Infrastructure': 'IT Infrastructure', 
+            'Ragging': 'Discipline', 
+            'Cleanliness': 'Maintenance' 
+        };
+        return map[cat] || 'General';
+    }
+
+    // Load Dashboard
+    async function loadDashboard() {
+        if (!currentUser) return;
+        renderDashboard();
+    }
+
+    // Submit Complaint
+    function submitComplaint() {
+        const category = document.getElementById('newCat').value;
+        const title = document.getElementById('newTitle').value;
+        const description = document.getElementById('newDesc').value;
+        
+        if (!title || !description) {
+            showToast('Title and description are required', 'warning');
+            return;
+        }
+
+        if (!confirm('Are you sure you want to register this complaint?')) {
+            return;
+        }
+        
+        // Generate complaint ID
+        const complaintId = 'CMP-' + String(complaintsDB.length + 1).padStart(3, '0');
+        
+        const newComplaint = {
+            id: complaintId,
+            studentId: currentUser.id,
+            studentName: currentUser.name,
+            category: category,
+            title: title,
+            description: description,
+            status: 'Pending',
+            fileUrl: '',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            remarks: '',
+            assignedDept: mapCategoryToDept(category)
+        };
+        
+        complaintsDB.push(newComplaint);
+        saveComplaints();
+        
+        showToast(`Complaint registered successfully!`, 'success');
+        document.getElementById('newTitle').value = '';
+        document.getElementById('newDesc').value = '';
+        loadDashboard();
+    }
+
+    // Update Complaint Status
+    function updateComplaintStatus(complaintId) {
+        const newStatus = document.getElementById(`statusSelect-${complaintId}`).value;
+        const newRemark = document.getElementById(`remark-${complaintId}`).value;
+        
+        const complaintIndex = complaintsDB.findIndex(c => c.id === complaintId);
+        if (complaintIndex !== -1) {
+            complaintsDB[complaintIndex].status = newStatus;
+            complaintsDB[complaintIndex].remarks = newRemark;
+            complaintsDB[complaintIndex].updatedAt = new Date().toISOString();
+            saveComplaints();
+            
+            showToast(`Complaint ${complaintId} updated to ${newStatus}`, 'success');
+            loadDashboard();
+        } else {
+            showToast('Complaint not found', 'danger');
+        }
+    }
+
+    // Add Admin/Warden
+    function addNewAdmin() {
+        const id = document.getElementById('newAdminId').value.trim();
+        const name = document.getElementById('newAdminName').value.trim();
+        const dept = document.getElementById('newAdminDept').value.trim();
+        const role = document.getElementById('newAdminRole').value;
+        
+        if (!id || !name || !dept) {
+            showToast('All fields are required', 'warning');
+            return;
+        }
+        
+        // Check if user already exists
+        if (usersDB.some(u => u.id === id)) {
+            showToast('User ID already exists', 'danger');
+            return;
+        }
+        
+        const newUser = {
+            id: id,
+            name: name,
+            role: role,
+            department: dept,
+            email: `${id}@college.edu`,
+            phone: '',
+            password: role === 'admin' ? 'admin123' : 'demo123'
+        };
+        
+        usersDB.push(newUser);
+        saveUsers();
+        
+        showToast(`${role === 'admin' ? 'Admin' : 'Warden'} ${name} added successfully!`, 'success');
+        document.getElementById('newAdminId').value = '';
+        document.getElementById('newAdminName').value = '';
+        document.getElementById('newAdminDept').value = '';
+        loadDashboard();
+    }
+
+    // Get Statistics
+    function loadStatistics() {
+        const total = complaintsDB.length;
+        const pending = complaintsDB.filter(c => c.status === 'Pending').length;
+        const inProgress = complaintsDB.filter(c => c.status === 'In-Progress').length;
+        const resolved = complaintsDB.filter(c => c.status === 'Resolved').length;
+        const rejected = complaintsDB.filter(c => c.status === 'Rejected').length;
+        
+        return { total, pending, in_progress: inProgress, resolved, rejected };
+    }
+
+    // Reset demo data
+    function resetDemoData() {
+        if (confirm('Are you sure you want to reset all data to default? This will delete all registered users and complaints.')) {
+            localStorage.clear();
+            initData();
+            showToast('Data reset to default! Please login again.', 'success');
+            if (currentUser) logout();
+        }
+    }
+
+    // Filter complaints based on user role
+    function getFilteredComplaints() {
+        if (!currentUser) return [];
+        
+        if (currentUser.role === 'student') {
+            return complaintsDB.filter(c => c.studentId === currentUser.id);
+        } else if (currentUser.role === 'admin' || currentUser.role === 'warden') {
+            return complaintsDB.filter(c => c.assignedDept === currentUser.department);
+        } else if (currentUser.role === 'superadmin') {
+            return complaintsDB; // Superadmin sees all
+        }
+        return [];
+    }
+
+    // Render dashboard based on role
+    function renderDashboard() {
+        if (!currentUser) return;
+        
+        const container = document.getElementById('dynamicPanels');
+        document.getElementById('currentUserName').innerText = currentUser.name;
+        
+        // Set role badge
+        const roleBadge = document.getElementById('currentRoleBadge');
+        roleBadge.innerText = currentUser.role === 'student' ? 'Student' :
+                              (currentUser.role === 'admin' ? 'Dept Admin' :
+                              (currentUser.role === 'warden' ? 'Warden' : 'Super Admin'));
+        roleBadge.className = `role-badge ${currentUser.role}`;
+        
+        const filteredComplaints = getFilteredComplaints();
+        
+        if (currentUser.role === 'student') {
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-pen-alt"></i> Submit New Complaint</div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="newCat">
+                            <option>Academics</option>
+                            <option>Hostel</option>
+                            <option>Infrastructure</option>
+                            <option>Ragging</option>
+                            <option>Cleanliness</option>
+                            <option>IT Infrastructure</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="newTitle" placeholder="Brief title">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea rows="3" id="newDesc" placeholder="Detailed issue..."></textarea>
+                    </div>
+                    <button class="btn-primary" id="submitComplaintBtn"><i class="fas fa-paper-plane"></i> Register Complaint</button>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-list-ul"></i> My Complaints (${filteredComplaints.length})</div>
+                    <div class="auto-delete-info">
+                        <i class="fas fa-info-circle"></i> Resolved complaints are automatically deleted after 30 days
+                    </div>
+                    <div class="complaint-list">
+                        ${filteredComplaints.map(c => {
+                            const createdDate = new Date(c.createdAt);
+                            const isResolved = c.status === 'Resolved';
+                            const daysUntilDelete = isResolved ? 30 - Math.floor((new Date() - new Date(c.updatedAt || c.createdAt)) / (1000 * 60 * 60 * 24)) : 0;
+                            return `
+                            <div class="complaint-item">
+                                <div class="complaint-header">
+                                    <strong>#${c.id}</strong>
+                                    <div class="complaint-actions">
+                                        <i class="fas fa-pencil-alt edit-icon" onclick="editComplaint('${c.id}')" title="Edit complaint"></i>
+                                        <i class="fas fa-trash-alt delete-icon" onclick="deleteComplaint('${c.id}')" title="Delete complaint"></i>
+                                    </div>
+                                </div>
+                                <strong>${c.title}</strong><br>
+                                <small>${c.category} | ${createdDate.toLocaleDateString()}</small><br>
+                                <span class="status-badge status-${c.status}">${c.status}</span>
+                                <p style="margin-top:6px; font-size:0.85rem;">${c.description.substring(0, 100)}${c.description.length > 100 ? '...' : ''}</p>
+                                ${c.remarks ? `<div style="font-size:0.75rem; color: var(--accent-blue); margin-top:5px;">📌 Remark: ${c.remarks}</div>` : ''}
+                                ${isResolved && daysUntilDelete > 0 ? `<div style="font-size:0.7rem; color: var(--warning); margin-top:5px;">⚠️ Will be deleted in ${daysUntilDelete} days</div>` : ''}
+                                ${isResolved && daysUntilDelete <= 0 ? `<div style="font-size:0.7rem; color: var(--danger); margin-top:5px;">🗑️ Scheduled for auto-deletion</div>` : ''}
+                            </div>
+                        `}).join('') || '<div style="text-align:center; padding:2rem;">No complaints yet. Create your first complaint!</div>'}
+                    </div>
+                </div>
+            `;
+            document.getElementById('submitComplaintBtn')?.addEventListener('click', submitComplaint);
+        }
+        else if (currentUser.role === 'admin' || currentUser.role === 'warden') {
+            const roleTitle = currentUser.role === 'admin' ? 'Department Admin' : 'Warden';
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-tasks"></i> ${roleTitle} Dashboard - ${currentUser.department}</div>
+                    <div class="auto-delete-info">
+                        <i class="fas fa-info-circle"></i> Resolved complaints are automatically deleted after 30 days
+                    </div>
+                    <div class="complaint-list">
+                        ${filteredComplaints.map(c => `
+                            <div class="complaint-item">
+                                <strong>#${c.id}</strong> - ${c.title}<br>
+                                <small>Student: ${c.studentName} | Category: ${c.category} | Date: ${new Date(c.createdAt).toLocaleDateString()}</small><br>
+                                <div style="margin:8px 0">${c.description}</div>
+                                <div class="form-group" style="margin-top:8px;">
+                                    <select id="statusSelect-${c.id}" style="width: auto; display: inline-block; margin-right: 8px;">
+                                        <option ${c.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                        <option ${c.status === 'In-Progress' ? 'selected' : ''}>In-Progress</option>
+                                        <option ${c.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+                                        <option ${c.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                                    </select>
+                                    <input type="text" id="remark-${c.id}" placeholder="Add remark" value="${c.remarks || ''}" style="width: 60%; display: inline-block;">
+                                    <button class="btn-secondary update-complaint-btn" data-id="${c.id}" style="margin-top:8px; width: 100%;">Update Status</button>
+                                </div>
+                            </div>
+                        `).join('') || '<div style="text-align:center; padding:2rem;">No complaints assigned to your department</div>'}
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-line"></i> Statistics</div>
+                    <p>📊 Total Complaints: ${filteredComplaints.length}</p>
+                    <p>⏳ Pending: ${filteredComplaints.filter(c => c.status === 'Pending').length}</p>
+                    <p>🔄 In Progress: ${filteredComplaints.filter(c => c.status === 'In-Progress').length}</p>
+                    <p>✅ Resolved: ${filteredComplaints.filter(c => c.status === 'Resolved').length}</p>
+                    <p>❌ Rejected: ${filteredComplaints.filter(c => c.status === 'Rejected').length}</p>
+                    <p>📈 Resolution Rate: ${filteredComplaints.length ? Math.round((filteredComplaints.filter(c => c.status === 'Resolved').length / filteredComplaints.length) * 100) : 0}%</p>
+                </div>
+            `;
+            document.querySelectorAll('.update-complaint-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => updateComplaintStatus(btn.getAttribute('data-id')));
+            });
+        }
+        else if (currentUser.role === 'superadmin') {
+            // For superadmin, get all complaints
+            const allComplaints = complaintsDB;
+            
+            const total = allComplaints.length;
+            const pending = allComplaints.filter(c => c.status === 'Pending').length;
+            const inProgress = allComplaints.filter(c => c.status === 'In-Progress').length;
+            const resolved = allComplaints.filter(c => c.status === 'Resolved').length;
+            const rejected = allComplaints.filter(c => c.status === 'Rejected').length;
+            
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-chart-pie"></i> Analytics Dashboard</div>
+                    <div class="auto-delete-info">
+                        <i class="fas fa-info-circle"></i> Auto-delete active: Resolved complaints older than 30 days are automatically removed
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="statsChart"></canvas>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <p>📊 Total Complaints: ${total}</p>
+                        <p>⏳ Pending: ${pending}</p>
+                        <p>🔄 In Progress: ${inProgress}</p>
+                        <p>✅ Resolved: ${resolved}</p>
+                        <p>❌ Rejected: ${rejected}</p>
+                        <p>📈 Resolution Rate: ${total ? Math.round((resolved / total) * 100) : 0}%</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><i class="fas fa-users-cog"></i> Manage Users</div>
+                    <div class="form-group">
+                        <label>User ID</label>
+                        <input type="text" id="newAdminId" placeholder="e.g., new.admin">
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="newAdminName" placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" id="newAdminDept" placeholder="e.g., Academics, Men's Hostel">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="newAdminRole">
+                            <option value="admin">Department Admin</option>
+                            <option value="warden">Warden</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" id="addAdminBtn">+ Add User</button>
+                    <hr>
+                    <button class="btn-secondary" id="resetDataBtn">🔄 Reset Demo Data</button>
+                    <button class="btn-secondary" id="manualCleanupBtn" style="margin-top: 10px;">🗑️ Manually Clean Old Resolved</button>
+                </div>
+            `;
+            
+            const ctx = document.getElementById('statsChart')?.getContext('2d');
+            if (ctx) {
+                try {
+                    if (currentChart) currentChart.destroy();
+                    currentChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Pending', 'In-Progress', 'Resolved', 'Rejected'],
+                            datasets: [{
+                                label: 'Complaints',
+                                data: [pending, inProgress, resolved, rejected],
+                                backgroundColor: ['#f59e0b', '#3b82f6', '#10b981', '#ef4444'],
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { labels: { color: getComputedStyle(document.body).getPropertyValue('--text-primary') } }
+                            }
+                        }
+                    });
+                } catch (e) {
+                    console.error('Chart.js not loaded or error creating chart:', e);
+                    // Fallback: display text stats instead
+                    const chartContainer = document.querySelector('.chart-container');
+                    if (chartContainer) {
+                        chartContainer.innerHTML = '<p style="text-align: center; padding: 2rem;">📊 Chart unavailable (Chart.js not loaded)</p>';
+                    }
+                }
+            }
+            
+            document.getElementById('addAdminBtn')?.addEventListener('click', addNewAdmin);
+            document.getElementById('resetDataBtn')?.addEventListener('click', resetDemoData);
+            document.getElementById('manualCleanupBtn')?.addEventListener('click', () => {
+                autoDeleteOldResolvedComplaints();
+                loadDashboard();
+                showToast('Manual cleanup completed!', 'success');
+            });
+        }
+    }
+
+    // Toggle password visibility
+    function togglePasswordVisibility(inputId) {
+        const input = document.getElementById(inputId);
+        const button = event.target.closest('.password-toggle-btn');
+        const icon = button.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // Make deleteComplaint and editComplaint available globally for onclick
+    window.deleteComplaint = deleteComplaint;
+    window.editComplaint = editComplaint;
+    window.updateComplaintStatus = updateComplaintStatus;
+    window.togglePasswordVisibility = togglePasswordVisibility;
+
+    // Event Listeners
+    document.getElementById('doLoginBtn')?.addEventListener('click', login);
+    document.getElementById('logoutBtn')?.addEventListener('click', logout);
+    document.getElementById('themeToggleLogin')?.addEventListener('click', toggleTheme);
+    document.getElementById('themeToggleMain')?.addEventListener('click', toggleTheme);
+    document.getElementById('settingsBtn')?.addEventListener('click', openSettingsModal);
+    document.getElementById('closeModal')?.addEventListener('click', closeSettingsModal);
+    document.getElementById('updateProfileBtn')?.addEventListener('click', updateProfile);
+    document.getElementById('changePasswordBtn')?.addEventListener('click', changePassword);
+    document.getElementById('showRegisterBtn')?.addEventListener('click', () => {
+        document.getElementById('loginFormDiv').style.display = 'none';
+        document.getElementById('registerFormDiv').style.display = 'block';
+    });
+    document.getElementById('backToLoginBtn')?.addEventListener('click', () => {
+        document.getElementById('registerFormDiv').style.display = 'none';
+        document.getElementById('loginFormDiv').style.display = 'block';
+        pendingOtp = null;
+    });
+    document.getElementById('sendOtpBtn')?.addEventListener('click', sendOTP);
+    document.getElementById('completeRegisterBtn')?.addEventListener('click', completeRegistration);
+    
+    // Tab switching in modal
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`${tab}Tab`).classList.add('active');
+        });
+    });
+    
+    // Close modal on outside click
+    window.onclick = function(event) {
+        const modal = document.getElementById('settingsModal');
+        if (event.target === modal) closeSettingsModal();
+    };
+    
+    // Run auto-delete check every time the page loads and every hour
+    setInterval(autoDeleteOldResolvedComplaints, 3600000); // Check every hour
+    
+    // Initialize
+    initData();
+    initTheme();
+</script>
+</body>
+</html>
